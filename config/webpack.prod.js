@@ -41,53 +41,60 @@ module.exports = {
   module: {
     rules: [
       {
-        test: /\.css$/i, //  只检查.css文件
-        use: getStyleLoader(),
-      },
-      {
-        test: /\.less$/i, //  只检查.less文件
-        use: getStyleLoader("less-loader"), // 将less资源编译成css
-      },
-      {
-        test: /\.s[ac]ss$/i, //  只检查.s[ac]ss文件
-        use: getStyleLoader("sass-loader"), // 将s[ac]ss资源编译成css
-      },
-      {
-        test: /\.styl$/i, //  只检查.styl文件
-        use: getStyleLoader("stylus-loader"), // 将styl资源编译成css
-      },
-      {
-        test: /\.(png|jpe?g|gif|webp|svg)$/,
-        type: "asset",
-        parser: {
-          dataUrlCondition: {
-            // 小于10kb的图片，会被转成base64编码
-            // 优点：减少请求  缺点：体积会更大
-            maxSize: 10 * 1024,
+        // 每个文件只能被其中一个loader配置处理
+        oneOf: [
+          {
+            test: /\.css$/i, //  只检查.css文件
+            use: getStyleLoader(),
           },
-        },
-        generator: {
-          // 将图片文件输出到 static/imgs 目录中
-          // 将图片文件命名 [hash:8][ext][query]
-          // [hash:8]: hash取值8位
-          // [ext]: 使用之前的文件扩展名
-          // [query]: 添加之前的query参数
-          filename: "static/imgs/[hash:10][ext][query]",
-        },
-      },
-      {
-        // 处理字体图标资源和音视频资源
-        test: /\.(ttf|woff2?|map3|map4|avi)$/,
-        type: "asset/resource", // 对文件资源原封不动输出
-        generator: {
-          // 将字体文件输出到 static/media 目录中
-          filename: "static/media/[hash:10][ext][query]",
-        },
-      },
-      {
-        test: /\.js$/, // 只检查.js文件
-        exclude: /(node_modules)/, // 排除node_modules文件夹下的文件
-        loader: "babel-loader", // 用babel-loader处理.js文件
+          {
+            test: /\.less$/i, //  只检查.less文件
+            use: getStyleLoader("less-loader"), // 将less资源编译成css
+          },
+          {
+            test: /\.s[ac]ss$/i, //  只检查.s[ac]ss文件
+            use: getStyleLoader("sass-loader"), // 将s[ac]ss资源编译成css
+          },
+          {
+            test: /\.styl$/i, //  只检查.styl文件
+            use: getStyleLoader("stylus-loader"), // 将styl资源编译成css
+          },
+          {
+            test: /\.(png|jpe?g|gif|webp|svg)$/,
+            type: "asset",
+            parser: {
+              dataUrlCondition: {
+                // 小于10kb的图片，会被转成base64编码
+                // 优点：减少请求  缺点：体积会更大
+                maxSize: 10 * 1024,
+              },
+            },
+            generator: {
+              // 将图片文件输出到 static/imgs 目录中
+              // 将图片文件命名 [hash:8][ext][query]
+              // [hash:8]: hash取值8位
+              // [ext]: 使用之前的文件扩展名
+              // [query]: 添加之前的query参数
+              filename: "static/imgs/[hash:10][ext][query]",
+            },
+          },
+          {
+            // 处理字体图标资源和音视频资源
+            test: /\.(ttf|woff2?|map3|map4|avi)$/,
+            type: "asset/resource", // 对文件资源原封不动输出
+            generator: {
+              // 将字体文件输出到 static/media 目录中
+              filename: "static/media/[hash:10][ext][query]",
+            },
+          },
+          {
+            test: /\.js$/, // 只检查.js文件
+            // exclude 和 include 不能同时使用,选择其中一种就可以
+            // exclude: /(node_modules)/, // 排除node_modules文件夹下的文件, 其他文件都处理 
+            include: path.resolve(__dirname, "../src"), // 只处理src下的文件, 其他文件都不处理
+            loader: "babel-loader", // 用babel-loader处理.js文件
+          },
+        ],
       },
     ],
   },
@@ -95,6 +102,7 @@ module.exports = {
   plugins: [
     new ESLintPlugin({
       context: path.resolve(__dirname, "../src"),
+      exclude: "node_modules", // 默认值 排除node_modules文件夹下的文件
     }),
     new HtmlWebpackPlugin({
       // 模板：以public/index.html文件创建新的html文件

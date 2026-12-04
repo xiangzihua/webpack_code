@@ -1,0 +1,112 @@
+const path = require("path");
+const ESLintPlugin = require("eslint-webpack-plugin");
+const HtmlWebpackPlugin = require("html-webpack-plugin");
+const MiniCssExtractPlugin = require("mini-css-extract-plugin");
+const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
+
+// 用来获取处理样式的loader
+function getStyleLoader(pre) {
+  return [
+    // 执行顺序：从右到左执行(从下到上)
+    MiniCssExtractPlugin.loader, // 将css提取成单独文件
+    "css-loader", // 将css资源编译成CommonJS的模块插入到js中
+    {
+      loader: "postcss-loader",
+      options: {
+        postcssOptions: {
+          plugins: [
+            "postcss-preset-env", // 能解决大多数样式兼容性问题
+          ],
+        },
+      },
+    },
+    pre,
+  ].filter(Boolean);
+}
+module.exports = {
+  // 入口
+  entry: "./src/main.js",
+  // 输出
+  output: {
+    // path: 文件输出目录，必须是绝对路径
+    // path.resolve()方法返回一个绝对路径
+    // __dirname: nodejs的变量  代表当前文件的文件夹所在目录
+    path: path.resolve(__dirname, "../dist"), // 绝对路径
+    filename: "static/js/main.js", // 入口文件打包输出文件名
+    // 自动清空上次打包目录
+    // 原理：在打包前，将path整个目录内容清空，再打包
+    clean: true,
+  },
+  // 加载器
+  module: {
+    rules: [
+      {
+        test: /\.css$/i, //  只检查.css文件
+        use: getStyleLoader(),
+      },
+      {
+        test: /\.less$/i, //  只检查.less文件
+        use: getStyleLoader("less-loader"), // 将less资源编译成css
+      },
+      {
+        test: /\.s[ac]ss$/i, //  只检查.s[ac]ss文件
+        use: getStyleLoader("sass-loader"), // 将s[ac]ss资源编译成css
+      },
+      {
+        test: /\.styl$/i, //  只检查.styl文件
+        use: getStyleLoader("stylus-loader"), // 将styl资源编译成css
+      },
+      {
+        test: /\.(png|jpe?g|gif|webp|svg)$/,
+        type: "asset",
+        parser: {
+          dataUrlCondition: {
+            // 小于10kb的图片，会被转成base64编码
+            // 优点：减少请求  缺点：体积会更大
+            maxSize: 10 * 1024,
+          },
+        },
+        generator: {
+          // 将图片文件输出到 static/imgs 目录中
+          // 将图片文件命名 [hash:8][ext][query]
+          // [hash:8]: hash取值8位
+          // [ext]: 使用之前的文件扩展名
+          // [query]: 添加之前的query参数
+          filename: "static/imgs/[hash:10][ext][query]",
+        },
+      },
+      {
+        // 处理字体图标资源和音视频资源
+        test: /\.(ttf|woff2?|map3|map4|avi)$/,
+        type: "asset/resource", // 对文件资源原封不动输出
+        generator: {
+          // 将字体文件输出到 static/media 目录中
+          filename: "static/media/[hash:10][ext][query]",
+        },
+      },
+      {
+        test: /\.js$/, // 只检查.js文件
+        exclude: /(node_modules)/, // 排除node_modules文件夹下的文件
+        loader: "babel-loader", // 用babel-loader处理.js文件
+      },
+    ],
+  },
+  // 插件
+  plugins: [
+    new ESLintPlugin({
+      context: path.resolve(__dirname, "../src"),
+    }),
+    new HtmlWebpackPlugin({
+      // 模板：以public/index.html文件创建新的html文件
+      // 新的html文件特点：1.结构和原来一致 2.自动引入打包输出的资源
+      template: path.resolve(__dirname, "../public/index.html"),
+    }),
+    new MiniCssExtractPlugin({
+      filename: "static/css/main.css", // 提取的css文件输出到static/css目录中
+    }),
+    new CssMinimizerPlugin(),
+  ],
+  // 模式
+  mode: "production", // production开发模式，production生产模式
+  devtool: "source-map", // 生产环境下使用source-map
+};

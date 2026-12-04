@@ -1,5 +1,7 @@
 .box1 {
-  width: 100px;
-  height: 100px;
+  display: flex;
+  flex-direction: row;
+  width: 200px;
+  height: 200px;
   background-color: pink;
 }

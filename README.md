@@ -6,18 +6,18 @@
 
 ## 🛠️ 技术栈
 
-| 依赖 | 版本 | 说明 |
-|------|------|------|
-| webpack | ^5.72.0 | 模块打包工具 |
-| webpack-cli | ^4.9.2 | Webpack 命令行工具 |
-| css-loader | ^7.1.4 | CSS 加载器 |
-| style-loader | ^4.0.0 | 样式注入到 DOM |
-| less | ^4.6.7 | LESS 预处理器 |
-| less-loader | ^12.3.3 | LESS 加载器 |
-| sass | ^1.101.0 | Sass 预处理器 |
-| sass-loader | ^16.0.8 | Sass 加载器 |
-| stylus | ^0.64.0 | Stylus 预处理器 |
-| stylus-loader | ^8.1.3 | Stylus 加载器 |
+| 依赖          | 版本     | 说明               |
+| ------------- | -------- | ------------------ |
+| webpack       | ^5.72.0  | 模块打包工具       |
+| webpack-cli   | ^4.9.2   | Webpack 命令行工具 |
+| css-loader    | ^7.1.4   | CSS 加载器         |
+| style-loader  | ^4.0.0   | 样式注入到 DOM     |
+| less          | ^4.6.7   | LESS 预处理器      |
+| less-loader   | ^12.3.3  | LESS 加载器        |
+| sass          | ^1.101.0 | Sass 预处理器      |
+| sass-loader   | ^16.0.8  | Sass 加载器        |
+| stylus        | ^0.64.0  | Stylus 预处理器    |
+| stylus-loader | ^8.1.3   | Stylus 加载器      |
 
 ## 🚀 快速开始
 
@@ -39,7 +39,6 @@ npx webpack --mode development
 npx webpack --mode production
 ```
 
-
 ## ⚙️ Webpack 配置说明
 
 ### 入口配置
@@ -52,7 +51,6 @@ module.exports = {
 }
 ```
 
-
 ### 输出配置
 
 ```javascript
@@ -62,16 +60,15 @@ output: {
 }
 ```
 
-
 ### 加载器配置
 
-| 加载器 | 处理文件 | 说明 |
-|--------|----------|------|
-| css-loader | `.css` | 将 CSS 编译为 CommonJS 模块 |
-| style-loader | `.css` | 将样式注入到 DOM |
-| less-loader | `.less` | 将 LESS 编译为 CSS |
-| sass-loader | `.scss`, `.sass` | 将 Sass 编译为 CSS |
-| stylus-loader | `.styl` | 将 Stylus 编译为 CSS |
+| 加载器        | 处理文件             | 说明                        |
+| ------------- | -------------------- | --------------------------- |
+| css-loader    | `.css`             | 将 CSS 编译为 CommonJS 模块 |
+| style-loader  | `.css`             | 将样式注入到 DOM            |
+| less-loader   | `.less`            | 将 LESS 编译为 CSS          |
+| sass-loader   | `.scss`, `.sass` | 将 Sass 编译为 CSS          |
+| stylus-loader | `.styl`            | 将 Stylus 编译为 CSS        |
 
 ### 资源处理
 
@@ -86,9 +83,8 @@ output: {
       maxSize: 10 * 1024 // 10KB 
     } 
   }, 
-  generator: { filename: 'static/imgs/[hash:8][ext][query]' } } 
+  generator: { filename: 'static/imgs/[hash:8][ext][query]' } }
 ```
-
 
 ## 📝 功能特性
 
@@ -96,6 +92,16 @@ output: {
 - ✅ 图片资源自动处理（Base64 内联 / 独立文件）
 - ✅ 模块化 JavaScript 打包
 - ✅ 开发模式调试支持
+
+` // 如果配置了指令就不需要使用npx，运行指令的方式默认.bin目录也会添加到环境变量中`
+
+```json
+    // 如果配置了指令就不需要使用npx，运行指令的方式默认.bin目录也会添加到环境变量中
+```
+
+npm i postcss-loader  postcss postcss-preset-env -D
+
+postcss-loader 依赖于  postcss  需要些智能预设postcss-preset-env来解决样式兼容性问题
 
 ## 📄 许可证
 

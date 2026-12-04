@@ -1,6 +1,7 @@
 const path = require("path");
 const ESLintPlugin = require("eslint-webpack-plugin");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
+const { TRUE } = require("sass");
 
 // devtool: 开发者调试工具
 // devtoolL: cheap-module-source-map  构建行的映射
@@ -110,7 +111,7 @@ module.exports = {
     host: "localhost", // 启动服务器域名
     port: "3000", // 启动服务器端口号
     open: true, // 自动打开浏览器
-    hot: false, // 开启HMR功能
+    hot: true, // 开启HMR功能(默认值)
   },
   // 模式
   mode: "development",

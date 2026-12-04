@@ -9,4 +9,21 @@ import "./css/index.scss";
 import "./css/index.styl";
 
 console.log(count(2, 1));
-console.log(sum(1, 2, 3, 4,5,6));
+console.log(sum(1, 2, 3, 4, 5, 6));
+
+if (module.hot) {
+  // js模块不能做到热模块替换
+  // 判断是否支持热模块替换功能
+  // 接收这个count.js模块,如果这个模块发生变化,就只更新这个模块
+  module.hot.accept("./js/count");
+  module.hot.accept("./js/sum");
+
+  // module.hot.accept("./js/count", function (count) { // 还可接收一个函数,一旦文件发生变化就调用这个函数,在函数里面可以做一些其他的事情
+  //   const result1 = count(2, 1);
+  //   console.log(result1);
+  // });
+  // module.hot.accept("./js/sum", function (sum) { // 还可接收一个函数,一旦文件发生变化就调用这个函数,在函数里面可以做一些其他的事情
+  //   const result2 = sum(1, 2, 3, 4, 5, 6);
+  //   console.log(result2);
+  // });
+}

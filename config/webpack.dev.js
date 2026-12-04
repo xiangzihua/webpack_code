@@ -94,6 +94,7 @@ module.exports = {
               loader: "babel-loader", // 用babel-loader处理.js文件
               options: {
                 sourceMap: true,
+                cache: true
               },
             },
           },

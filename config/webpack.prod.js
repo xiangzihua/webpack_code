@@ -1,8 +1,14 @@
+const os = require("os"); // node核心模块，直接使用，提供操作系统相关的方法
 const path = require("path");
 const ESLintPlugin = require("eslint-webpack-plugin");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
+const TerserWebpackPlugin = require("terser-webpack-plugin");
+const ImageMinimizerPlugin = require("image-minimizer-webpack-plugin");
+
+// cpu核数
+const threads = os.cpus().length;
 
 // 用来获取处理样式的loader
 function getStyleLoader(pre) {
@@ -90,9 +96,27 @@ module.exports = {
           {
             test: /\.js$/, // 只检查.js文件
             // exclude 和 include 不能同时使用,选择其中一种就可以
-            // exclude: /(node_modules)/, // 排除node_modules文件夹下的文件, 其他文件都处理 
+            // exclude: /(node_modules)/, // 排除node_modules文件夹下的文件, 其他文件都处理
             include: path.resolve(__dirname, "../src"), // 只处理src下的文件, 其他文件都不处理
-            loader: "babel-loader", // 用babel-loader处理.js文件
+            use: [
+              {
+                loader: "thread-loader", // 开启多进程
+                options: {
+                  workers: threads, // 进程数量
+                },
+              },
+              {
+                loader: "babel-loader", // 用babel-loader处理.js文件
+                options: {
+                  sourceMap: true, // 开启source-map
+                  cacheDirectory: true, // 开启babel缓存
+                  cacheCompression: false, // 关闭缓存文件压缩
+                },
+                plugins: [
+                  "@babel/plugin-transform-runtime", // 减少代码体积
+                ],
+              },
+            ],
           },
         ],
       },
@@ -103,17 +127,94 @@ module.exports = {
     new ESLintPlugin({
       context: path.resolve(__dirname, "../src"),
       exclude: "node_modules", // 默认值 排除node_modules文件夹下的文件
+      cache: true, // 开启eslint缓存
+      cacheLocation: path.resolve(
+        __dirname,
+        "../node_modules/.cache/eslintcache", // 缓存文件路径
+      ),
+      threads, // 开启多进程和设置进程数量
     }),
     new HtmlWebpackPlugin({
       // 模板：以public/index.html文件创建新的html文件
       // 新的html文件特点：1.结构和原来一致 2.自动引入打包输出的资源
       template: path.resolve(__dirname, "../public/index.html"),
     }),
-    new MiniCssExtractPlugin({
-      filename: "static/css/main.css", // 提取的css文件输出到static/css目录中
-    }),
-    new CssMinimizerPlugin(),
+    // new MiniCssExtractPlugin({
+    //   filename: "static/css/main.css", // 提取的css文件输出到static/css目录中
+    // }),
+    // new CssMinimizerPlugin(),
+    // new TerserWebpackPlugin({
+    //   parallel: threads, // 开启多进程和设置进程数量
+    // }),
+    // // 压缩图片
+    // new ImageMinimizerPlugin({
+    //   minimizer: {
+    //     implementation: ImageMinimizerPlugin.imageminGenerate,
+    //     options: {
+    //       plugins: [
+    //         ["gifsicle", { interlaced: true }],
+    //         ["jpegtran", { progressive: true }],
+    //         ["optipng", { optimizationLevel: 5 }],
+    //         [
+    //           "svgo",
+    //           {
+    //             plugins: [
+    //               "preset-default",
+    //               "prefixIds",
+    //               {
+    //                 name: "sortAttrs",
+    //                 params: {
+    //                   xmlnsOrder: "alphabetical",
+    //                 },
+    //               },
+    //             ],
+    //           },
+    //         ],
+    //       ],
+    //     },
+    //   },
+    // }),
   ],
+  optimization: {
+    //optimization ：打包优化配置
+    // 压缩操作
+    minimizer: [
+      // 压缩css
+      new CssMinimizerPlugin(),
+      // 压缩js
+      new TerserWebpackPlugin({
+        parallel: threads, // 开启多进程和设置进程数量
+      }),
+      // 压缩图片
+      // new ImageMinimizerPlugin({
+      //   minimizer: {
+      //     implementation: ImageMinimizerPlugin.imageminGenerate,
+      //     options: {
+      //       plugins: [
+      //         ["gifsicle", { interlaced: true }],
+      //         ["jpegtran", { progressive: true }],
+      //         ["optipng", { optimizationLevel: 5 }],
+      //         [
+      //           "svgo",
+      //           {
+      //             plugins: [
+      //               "preset-default",
+      //               "prefixIds",
+      //               {
+      //                 name: "sortAttrs",
+      //                 params: {
+      //                   xmlnsOrder: "alphabetical",
+      //                 },
+      //               },
+      //             ],
+      //           },
+      //         ],
+      //       ],
+      //     },
+      //   },
+      // }),
+    ],
+  },
   // 模式
   mode: "production", // production开发模式，production生产模式
   devtool: "source-map", // 生产环境下使用source-map

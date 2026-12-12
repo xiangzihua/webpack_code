@@ -1,7 +1,9 @@
+const os = require("os"); // node核心模块，直接使用，提供操作系统相关的方法
 const path = require("path");
 const ESLintPlugin = require("eslint-webpack-plugin");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
-const { TRUE } = require("sass");
+// cpu核数
+const threads = os.cpus().length;
 
 // devtool: 开发者调试工具
 // devtoolL: cheap-module-source-map  构建行的映射
@@ -23,6 +25,7 @@ module.exports = {
     rules: [
       {
         oneOf: [
+          // 每个文件只能被其中一个loader配置处理
           {
             test: /\.css$/i, //  只检查.css文件
             use: [
@@ -90,13 +93,25 @@ module.exports = {
             // exclude 和 include 不能同时使用,选择其中一种就可以
             // exclude: /(node_modules)/, // 排除node_modules文件夹下的文件, 其他文件都处理
             include: path.resolve(__dirname, "../src"), // 只处理src下的文件, 其他文件都不处理
-            use: {
-              loader: "babel-loader", // 用babel-loader处理.js文件
-              options: {
-                sourceMap: true,
-                cache: true
+            use: [
+              {
+                loader: "thread-loader", // 开启多进程
+                options: {
+                  workers: threads, // 进程数量
+                },
               },
-            },
+              {
+                loader: "babel-loader", // 用babel-loader处理.js文件
+                options: {
+                  sourceMap: true, // 开启source-map
+                  cacheDirectory: true, // 开启babel缓存
+                  cacheCompression: false, // 关闭缓存文件压缩
+                },
+                plugins: [
+                  "@babel/plugin-transform-runtime", // 减少代码体积
+                ]
+              },
+            ],
           },
         ],
       },
@@ -107,6 +122,12 @@ module.exports = {
     new ESLintPlugin({
       context: path.resolve(__dirname, "../src"),
       exclude: "node_modules", // 默认值 排除node_modules文件夹下的文件
+      cache: true, // 开启eslint缓存
+      cacheLocation: path.resolve(
+        __dirname,
+        "../node_modules/.cache/eslintcache",
+      ), // 缓存文件路径
+      threads, // 开启多进程和设置进程数量
     }),
     new HtmlWebpackPlugin({
       // 模板：以public/index.html文件创建新的html文件

@@ -18,7 +18,12 @@ module.exports = {
     // path: 文件输出目录，必须是绝对路径
     // 开发模式没有输出
     path: undefined,
-    filename: "static/js/main.js", // 入口文件打包输出文件名
+    // 入口文件打包输出文件名
+    filename: "static/js/[name].js",
+    // 给打包输出的其他文件命名
+    chunkFilename: "static/js/[name].chunk.js",
+    // 图片、字体等通过type:asset处理资源命名方式(注意hash)
+    assetModuleFilename: "static/media/[hash:10][ext][query]",
   },
   // 加载器
   module: {
@@ -70,23 +75,23 @@ module.exports = {
                 maxSize: 10 * 1024,
               },
             },
-            generator: {
-              // 将图片文件输出到 static/imgs 目录中
-              // 将图片文件命名 [hash:8][ext][query]
-              // [hash:8]: hash取值8位
-              // [ext]: 使用之前的文件扩展名
-              // [query]: 添加之前的query参数
-              filename: "static/imgs/[hash:10][ext][query]",
-            },
+            // generator: {
+            //   // 将图片文件输出到 static/imgs 目录中
+            //   // 将图片文件命名 [hash:8][ext][query]
+            //   // [hash:8]: hash取值8位
+            //   // [ext]: 使用之前的文件扩展名
+            //   // [query]: 添加之前的query参数
+            //   filename: "static/imgs/[hash:10][ext][query]",
+            // },
           },
           {
             // 处理字体图标资源和音视频资源
             test: /\.(ttf|woff2?|map3|map4|avi)$/,
             type: "asset/resource", // 对文件资源原封不动输出
-            generator: {
-              // 将字体文件输出到 static/media 目录中
-              filename: "static/media/[hash:10][ext][query]",
-            },
+            // generator: {
+            //   // 将字体文件输出到 static/media 目录中
+            //   filename: "static/media/[hash:10][ext][query]",
+            // },
           },
           {
             test: /\.js$/, // 只检查.js文件
@@ -106,10 +111,10 @@ module.exports = {
                   sourceMap: true, // 开启source-map
                   cacheDirectory: true, // 开启babel缓存
                   cacheCompression: false, // 关闭缓存文件压缩
+                  plugins: [
+                    "@babel/plugin-transform-runtime", // 减少代码体积
+                  ],
                 },
-                plugins: [
-                  "@babel/plugin-transform-runtime", // 减少代码体积
-                ]
               },
             ],
           },

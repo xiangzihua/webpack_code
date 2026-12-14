@@ -14,4 +14,5 @@ module.exports = {
   rules: {
     "no-var": "error", // 不能使用var声明变量
   },
+  plugins: ["import"], // 解决动态导入语法
 };

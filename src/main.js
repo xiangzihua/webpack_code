@@ -1,6 +1,6 @@
 import count from "./js/count";
 import sum from "./js/sum";
-import { mul } from "./js/math";
+// import { mul } from "./js/math";
 // 想要webpack打包资源，必须引入资源
 import "./css/iconfont.css";
 import "./css/index.css";
@@ -9,7 +9,7 @@ import "./css/index.sass";
 import "./css/index.scss";
 import "./css/index.styl";
 
-console.log(mul(3, 3));
+// console.log(mul(3, 3));
 console.log(count(2, 1));
 console.log(sum(1, 2, 3, 4, 5, 6));
 
@@ -29,3 +29,16 @@ if (module.hot) {
   //   console.log(result2);
   // });
 }
+
+document.getElementById("btn").onclick = function () {
+  // eslint不能识别动态导入需要，需要额外追加配置
+  /* webpackChunkName: "math" */ // webpack魔法命名 动态导入模块打包输出文件名  
+  // 动态导入模块,会生成一个独立的js文件,文件名就是 webpackChunkName: "math" 后面的值
+  import(/* webpackChunkName: "math" */ "./js/math")
+    .then(({ mul }) => {
+      console.log("模块加载成功", mul(3, 2));
+    })
+    .catch((err) => {
+      console.log("模块加载失败", err);
+    });
+};

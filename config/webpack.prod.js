@@ -6,6 +6,7 @@ const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
 const TerserWebpackPlugin = require("terser-webpack-plugin");
 const ImageMinimizerPlugin = require("image-minimizer-webpack-plugin");
+const PreloadWebpackPlugin = require("@vue/preload-webpack-plugin");
 
 // cpu核数
 const threads = os.cpus().length;
@@ -38,8 +39,13 @@ module.exports = {
     // path.resolve()方法返回一个绝对路径
     // __dirname: nodejs的变量  代表当前文件的文件夹所在目录
     path: path.resolve(__dirname, "../dist"), // 绝对路径
-    filename: "static/js/main.js", // 入口文件打包输出文件名
-    // 自动清空上次打包目录
+    // 入口文件打包输出文件名
+    filename: "static/js/[name].[contenthash:8].js",
+    // 给打包输出的其他文件命名
+    chunkFilename: "static/js/[name].[contenthash:8].js",
+    // 图片、字体等通过type:asset处理资源命名方式(注意hash)
+    assetModuleFilename: "static/media/[hash:10][ext][query]",
+    // 自动清空上次 打包目录
     // 原理：在打包前，将path整个目录内容清空，再打包
     clean: true,
   },
@@ -75,23 +81,23 @@ module.exports = {
                 maxSize: 10 * 1024,
               },
             },
-            generator: {
-              // 将图片文件输出到 static/imgs 目录中
-              // 将图片文件命名 [hash:8][ext][query]
-              // [hash:8]: hash取值8位
-              // [ext]: 使用之前的文件扩展名
-              // [query]: 添加之前的query参数
-              filename: "static/imgs/[hash:10][ext][query]",
-            },
+            // generator: {
+            //   // 将图片文件输出到 static/imgs 目录中
+            //   // 将图片文件命名 [hash:8][ext][query]
+            //   // [hash:8]: hash取值8位
+            //   // [ext]: 使用之前的文件扩展名
+            //   // [query]: 添加之前的query参数
+            //   filename: "static/imgs/[hash:10][ext][query]",
+            // },
           },
           {
             // 处理字体图标资源和音视频资源
             test: /\.(ttf|woff2?|map3|map4|avi)$/,
             type: "asset/resource", // 对文件资源原封不动输出
-            generator: {
-              // 将字体文件输出到 static/media 目录中
-              filename: "static/media/[hash:10][ext][query]",
-            },
+            // generator: {
+            //   // 将字体文件输出到 static/media 目录中
+            //   filename: "static/media/[hash:10][ext][query]",
+            // },
           },
           {
             test: /\.js$/, // 只检查.js文件
@@ -111,10 +117,10 @@ module.exports = {
                   sourceMap: true, // 开启source-map
                   cacheDirectory: true, // 开启babel缓存
                   cacheCompression: false, // 关闭缓存文件压缩
+                  plugins: [
+                    "@babel/plugin-transform-runtime", // 减少代码体积
+                  ],
                 },
-                plugins: [
-                  "@babel/plugin-transform-runtime", // 减少代码体积
-                ],
               },
             ],
           },
@@ -139,13 +145,16 @@ module.exports = {
       // 新的html文件特点：1.结构和原来一致 2.自动引入打包输出的资源
       template: path.resolve(__dirname, "../public/index.html"),
     }),
-    // new MiniCssExtractPlugin({
-    //   filename: "static/css/main.css", // 提取的css文件输出到static/css目录中
-    // }),
-    // new CssMinimizerPlugin(),
-    // new TerserWebpackPlugin({
-    //   parallel: threads, // 开启多进程和设置进程数量
-    // }),
+    // 提取css成单独文件
+    new MiniCssExtractPlugin({
+      filename: "static/css/[name].[contenthash:8].css", // 提取的css文件输出到static/css目录中
+      chunkFilename: "static/css/[name].[contenthash:8].chunk.css", // 动态导入模块打包输出文件名
+    }),
+    new PreloadWebpackPlugin({
+      // rel: "preload",
+      // as: "script",
+      rel: "prefetch",
+    }),
     // // 压缩图片
     // new ImageMinimizerPlugin({
     //   minimizer: {
@@ -214,6 +223,14 @@ module.exports = {
       //   },
       // }),
     ],
+    // 代码分割配置
+    splitChunks: {
+      chunks: "all",
+      // 其他都用默认值
+    },
+    runtimeChunk: {
+      name: (entrypoint) => `runtime~${entrypoint.name}`,
+    },
   },
   // 模式
   mode: "production", // production开发模式，production生产模式
